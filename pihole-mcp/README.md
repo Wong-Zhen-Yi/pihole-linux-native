@@ -51,7 +51,7 @@ only. Use the dashboard for query logs and administration.
          "command": "node",
          "args": [
            "--env-file=/absolute/path/to/pihole-mcp.env",
-           "/absolute/path/to/pihole-windows-tailscale/pihole-mcp/server.mjs"
+           "/absolute/path/to/pihole-linux-native/pihole-mcp/server.mjs"
          ]
        }
      }

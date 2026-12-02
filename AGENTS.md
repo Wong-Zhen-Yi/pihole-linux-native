@@ -2,7 +2,7 @@
 
 ## Fork purpose and recovery context
 
-This is `Wong-Zhen-Yi/pihole-windows-tailscale`, a personal fork of
+This is `Wong-Zhen-Yi/pihole-linux-native`, a personal fork of
 `pi-hole/pi-hole`. Its deployment branch is `linux-native`, based on
 `windows-docker` and upstream `development`. It documents Pi-hole running
 natively on a Linux host (systemd service, no containers) as DNS filtering for
@@ -26,10 +26,9 @@ machine you are developing on unless it is that host.
 - Inspect `git status --short --branch`, `git remote -v` and actual files first.
   Preserve uncommitted work; do not reset, clean or switch a dirty checkout to
   match a branch name in these instructions.
-- `origin` is `https://github.com/Wong-Zhen-Yi/pihole-windows-tailscale.git`;
+- `origin` is `https://github.com/Wong-Zhen-Yi/pihole-linux-native.git`.
   `upstream` is `https://github.com/pi-hole/pi-hole.git`. Verify before pushing.
-  The local directory may still be called `pi-hole`; renaming GitHub does not
-  require moving it.
+  Existing checkouts can keep their local directory names.
 - Continue fork work on `linux-native` or a focused branch based on it. Base
   new upstream Linux contributions on `upstream/development`; target upstream
   PRs at `development`. Do not push fork deployment changes to upstream.

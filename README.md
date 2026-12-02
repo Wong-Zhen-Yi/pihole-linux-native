@@ -1,4 +1,4 @@
-# pihole-windows-tailscale
+# pihole-linux-native
 
 Run **Pi-hole natively on a Linux host** as DNS filtering for one trusted LAN.
 This personal fork of [Pi-hole Core](https://github.com/pi-hole/pi-hole) holds a
@@ -11,8 +11,7 @@ upstream code. Nothing in this checkout is deployed. Upstream Pi-hole is
 maintained by the [Pi-hole project](https://pi-hole.net/). The source retains
 its [EUPL 1.2 license](LICENSE).
 
-> The repository name still says "windows-tailscale" for history. The Windows
-> Docker Desktop and Tailscale deployment is archived at the tag
+> The Windows Docker Desktop and Tailscale deployment is archived at the tag
 > `windows-docker-final`.
 
 ## Start here
