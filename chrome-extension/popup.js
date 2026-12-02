@@ -1,6 +1,5 @@
 import { DEFAULT_SERVER, normalizeServer, normalizeDomain, hostPermission, PiholeApi } from "./api.mjs";
 import { number, percent, stamp, message, renderRanking, renderQueries, renderRules } from "./view.mjs";
-import { helperRequest } from "./launcher.mjs";
 
 const $ = (id) => document.getElementById(id);
 const views = ["overview", "activity", "queries", "tools"];
@@ -13,52 +12,6 @@ let activeView = "overview";
 let queryFilter = { domain: "", blocked: false };
 let pendingRule = null;
 let refreshTimer = null;
-let launchBusy = false;
-
-const extensionId = chrome.runtime.id;
-$("launch-setup").textContent = /^[a-p]{32}$/.test(extensionId || "")
-  ? `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\windows\\chrome-helper\\install.ps1 -ExtensionId ${extensionId}`
-  : "Open this as an installed Chrome extension to see its setup command.";
-
-async function updateLaunchStatus() {
-  const result = await helperRequest("status");
-  $("launch-message").textContent = `${result.message}${result.mode ? ` Mode: ${result.mode}.` : ""}`;
-  return result.phase;
-}
-
-async function launchAction(start, permission) {
-  if (launchBusy) return;
-  launchBusy = true;
-  $("launch-pihole").disabled = true;
-  $("launch-status").disabled = true;
-  try {
-    if (!await permission) throw new Error("Native messaging was not allowed. Enable it when using the Windows launcher.");
-    if (start) {
-      const result = await helperRequest("start");
-      $("launch-message").textContent = result.message;
-      // Only poll while this view remains open. The separate Windows worker
-      // continues startup after Chrome closes the popup or the browser.
-      for (let attempt = 0; attempt < 60; attempt++) {
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        if (document.hidden || await updateLaunchStatus() !== "starting") break;
-      }
-    } else { await updateLaunchStatus(); }
-  } catch (error) { $("launch-message").textContent = error.message; }
-  finally {
-    launchBusy = false;
-    $("launch-pihole").disabled = false;
-    $("launch-status").disabled = false;
-  }
-}
-
-for (const [id, start] of [["launch-pihole", true], ["launch-status", false]]) {
-  $(id).addEventListener("click", () => {
-    if (launchBusy) return;
-    // Keep the optional permission request within the user's click gesture.
-    const permission = chrome.permissions.request({ permissions: ["nativeMessaging"] });
-    void launchAction(start, permission);
-  });
-}
 
 if (new URLSearchParams(globalThis.location?.search || "").get("view") === "full") {
   document.body.dataset.expanded = "true";

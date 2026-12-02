@@ -2,7 +2,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PiholeApi, normalizeServer, normalizeDomain, hostPermission } from "../chrome-extension/api.mjs";
-import { helperRequest } from "../chrome-extension/launcher.mjs";
 
 const root = new URL("../chrome-extension/", import.meta.url);
 const json = (data, status = 200) => new Response(JSON.stringify(data), { status });
@@ -147,33 +146,13 @@ test("manifest has no automatic host access, injection, or background polling", 
   const manifest = JSON.parse(await readFile(new URL("manifest.json", root)));
   assert.equal(manifest.manifest_version, 3);
   assert.deepEqual(manifest.permissions, ["storage", "activeTab"]);
-  assert.deepEqual(manifest.optional_permissions, ["nativeMessaging"]);
+  assert.equal(manifest.optional_permissions, undefined);
   assert.equal(manifest.host_permissions, undefined);
   assert.equal(manifest.content_scripts, undefined);
   assert.equal(manifest.background, undefined);
   for (const file of [manifest.action.default_popup, ...Object.values(manifest.icons)]) {
     assert.ok((await readFile(new URL(file, root))).length > 0);
   }
-});
-
-test("launcher only sends fixed native actions and handles missing or malformed hosts", async () => {
-  const calls = [];
-  globalThis.chrome = { runtime: { sendNativeMessage: async (host, request) => {
-    calls.push({ host, request });
-    return { ok: true, phase: "running", message: "Container running", mode: "Tailscale" };
-  } } };
-  try {
-    assert.equal((await helperRequest("status")).phase, "running");
-    assert.deepEqual(calls[0], { host: "com.wong.pihole_companion", request: { action: "status" } });
-    await assert.rejects(helperRequest("stop"), /Unsupported/);
-    assert.equal(calls.length, 1);
-    chrome.runtime.sendNativeMessage = async () => { throw new Error("private local path"); };
-    await assert.rejects(helperRequest("start"), /Windows helper unavailable/);
-    chrome.runtime.sendNativeMessage = async () => ({ ok: true, message: "no phase" });
-    await assert.rejects(helperRequest("status"), /Unexpected/);
-    chrome.runtime.sendNativeMessage = async () => ({ ok: false, phase: "error", message: "Refusing a container" });
-    await assert.rejects(helperRequest("start"), /Refusing a container/);
-  } finally { delete globalThis.chrome; }
 });
 
 // Minimal DOM exercises real popup event handlers without a browser or live DNS.
@@ -324,7 +303,7 @@ test("popup connects, restores sessions, handles expiry and forgets host access"
     assert.deepEqual(session, {});
     assert.equal(grants.size, 0);
     assert.equal(element("overview").hidden, true);
-    assert.equal(element("server").value, "http://localhost:8080");
+    assert.equal(element("server").value, "http://pi.hole");
   } finally {
     globalThis.fetch = originalFetch;
     delete globalThis.document;

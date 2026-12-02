@@ -1,8 +1,8 @@
-export const DEFAULT_SERVER = "http://localhost:8080";
+export const DEFAULT_SERVER = "http://pi.hole";
 
 export function normalizeServer(input) {
   let url;
-  try { url = new URL(input.trim()); } catch { throw new Error("Enter a full address, such as http://localhost:8080."); }
+  try { url = new URL(input.trim()); } catch { throw new Error("Enter a full address, such as http://pi.hole or http://192.0.2.10."); }
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password ||
       url.search || url.hash || !["/", "/admin", "/admin/"].includes(url.pathname)) {
     throw new Error("Use an HTTP or HTTPS server address, without credentials, query parameters, or a proxy path.");
@@ -52,7 +52,7 @@ export class PiholeApi {
         signal: AbortSignal.timeout(8000)
       });
     } catch {
-      throw new ApiError("Cannot reach Pi-hole. Check its address, Docker, site permission, and Tailscale if used." + (method === "POST" && path !== "auth" ? " The change may still finish. Check the dashboard before retrying." : ""));
+      throw new ApiError("Cannot reach Pi-hole. Check its address, that the Pi-hole host is running, and site permission." + (method === "POST" && path !== "auth" ? " The change may still finish. Check the dashboard before retrying." : ""));
     }
     if (response.status === 401) throw new ApiError("Sign in again. The password was rejected or your session expired. With 2FA, use a Pi-hole application password.", 401);
     if (response.status === 403) throw new ApiError("Pi-hole denied this action. Application passwords may have read-only access; use the dashboard to manage blocking.", 403);

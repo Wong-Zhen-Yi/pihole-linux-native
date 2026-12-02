@@ -3,17 +3,23 @@
 ## Fork purpose and recovery context
 
 This is `Wong-Zhen-Yi/pihole-windows-tailscale`, a personal fork of
-`pi-hole/pi-hole`. Its deployment branch is `windows-docker`, based on upstream
-`development`. It runs the official Pi-hole Linux container on Windows Docker
-Desktop and optionally serves phone DNS over Tailscale.
-Read `README.md`, `windows/README.md` and `windows/TAILSCALE.md` before changes.
+`pi-hole/pi-hole`. Its deployment branch is `linux-native`, based on
+`windows-docker` and upstream `development`. It documents Pi-hole running
+natively on a Linux host (systemd service, no containers) as DNS filtering for
+one trusted LAN, plus the one-time migration from the fork's earlier Windows
+Docker Desktop deployment. The Windows deployment is archived at the tag
+`windows-docker-final` and on the `windows-docker` branch.
+Read `README.md`, `linux/README.md` and `linux/MIGRATION.md` before changes.
 Keep them usable without chat history; update them whenever commands, defaults,
-storage, network exposure or recovery steps change.
+network exposure or recovery steps change.
 
-The deployment pulls a published image; it does not build this checkout's Linux
-source. Never claim source changes were deployed just because a container
-started, or that mocked tests prove phone DNS works. Do not run the Linux
-installer in PowerShell, CMD or Git Bash.
+The upstream installer installs upstream code: `basic-install.sh` clones
+`https://github.com/pi-hole/pi-hole.git` into `/etc/.pihole`, and `pihole -up`
+updates from upstream. Nothing in this checkout is deployed. Never claim source
+changes were deployed because an install or update succeeded, or that
+documentation or mocked tests prove client DNS works. Run the Linux installer
+only on the Linux host, never in PowerShell, CMD or Git Bash, and never on the
+machine you are developing on unless it is that host.
 
 ## Resume work safely
 
@@ -24,58 +30,54 @@ installer in PowerShell, CMD or Git Bash.
   `upstream` is `https://github.com/pi-hole/pi-hole.git`. Verify before pushing.
   The local directory may still be called `pi-hole`; renaming GitHub does not
   require moving it.
-- Continue fork work on `windows-docker` or a focused branch based on it. Base
+- Continue fork work on `linux-native` or a focused branch based on it. Base
   new upstream Linux contributions on `upstream/development`; target upstream
   PRs at `development`. Do not push fork deployment changes to upstream.
-- Verify relevant container/network state; do not infer it from doc examples.
-  Read-only diagnostics include `docker info`,
-  `.\windows\pihole.ps1 Status -Tailscale` and `tailscale ip -4`.
-- `windows/.env` is private and ignored by Git. Use `.env.example` for defaults.
-  Never overwrite an existing `.env`, print secrets, or commit passwords, real
-  device/IP details, query logs or Teleporter backups. Use public placeholders.
-- Firewall rules, Windows/client DNS and Tailscale admin DNS are outside Git.
-  Document manual steps and verify scope before changing them. A request to edit
-  this repository alone does not authorize live DNS changes.
+- Verify live host state; do not infer it from doc examples. Read-only
+  diagnostics on the host include `pihole status`, `systemctl status pihole-FTL`,
+  `pihole-FTL --config <key>` and `ss -tulpn`.
+- Never print secrets or commit passwords, real device/IP details, query logs,
+  Teleporter backups or a filled-in `linux/pihole.toml`. Use public placeholders
+  (`192.0.2.0/24`, `fd00:db8:1::/64`).
+- Firewall rules, router DNS/DHCP, client DNS and the host's own resolver
+  settings are outside Git. Document manual steps and verify scope before
+  changing them. A request to edit this repository alone does not authorize
+  live DNS, firewall or router changes.
 
-## Windows deployment invariants
+## Linux deployment invariants
 
-- `windows/pihole.ps1` supports Start, Stop, Status and Logs, plus `-Tailscale`.
-  Keep PowerShell 5.1 and 7 compatibility. Resolve paths and `.env` relative to
-  the script, including from working paths with spaces.
-- `windows/compose.yaml` defaults to localhost TCP/UDP 53 and TCP 8080 to
-  container port 80. `compose.tailscale.yaml` adds explicit Tailscale-IP bindings
-  while preserving localhost/LAN bindings. Keep both files in that order.
-- `-Tailscale` is not persisted. Base-only `Start` removes extra bindings.
-  Include the overlay when updating/recreating a Tailscale deployment.
-- Preserve project name `pihole-windows` and volume
-  `pihole-windows_pihole-data` mounted at `/etc/pihole`. The GitHub rename must
-  not rename storage. Do not delete volumes/reset Docker data as a routine fix.
-- Keep DHCP on the router; no DHCP ports, host networking, `NET_ADMIN` or
-  privileged containers are needed. IPv6 DNS serving is not configured here.
-- Do not broaden bindings to `0.0.0.0` or expose public DNS/dashboard access.
-  Scope firewall rules to intended interfaces, addresses and clients.
-- Tailscale global nameservers/Override DNS may affect the whole tailnet.
-  Prevent the host using Pi-hole through its own Tailscale DNS path; never point
-  Pi-hole upstream at itself or `100.100.100.100`.
-- Update by pulling/recreating, not `pihole -up`. Back up with Teleporter first;
-  restore working client DNS before taking the host offline. Windows, Docker
-  Desktop and Tailscale must remain available.
+- Pi-hole is installed with the upstream installer only. Do not add a
+  fork-maintained installer, package or container.
+- Update with `pihole -up`, after a Teleporter backup.
+- Keep DHCP on the router; Pi-hole's DHCP stays off (`dhcp.active = false`).
+- FTL uses `dns.listeningMode = LOCAL`. The host firewall allows TCP/UDP 53 and
+  the dashboard ports from the LAN only. Do not document router port forwards,
+  public bindings, or disabling the firewall as a fix.
+- No Tailscale or VPN DNS in this deployment.
+- IPv6: the router advertises the Pi-hole host as its IPv6 DNS server, or no
+  IPv6 DNS server at all. Docs must warn that IPv6 clients may bypass Pi-hole
+  until this is verified.
+- The host resolves its own names through upstream resolvers, not Pi-hole.
+  Never point Pi-hole upstream at itself, `127.0.0.1`, `::1`,
+  `100.100.100.100` or anything that resolves back through Pi-hole.
+- A Teleporter import replaces `pihole.toml`; docs must say to re-check
+  listening mode, interface, upstreams, web port and DHCP after any import.
+- Before maintenance or shutdown, move clients to fallback DNS on the router.
 
 ## Project overview
 
 The upstream portion contains Pi-hole's installer, the `pihole` command line
 interface, and the gravity subsystem that builds the domain blocking database.
-That portion is almost entirely Bash; fork deployment additions are PowerShell
-and Compose YAML.
+That portion is almost entirely Bash; fork additions are Markdown runbooks and
+a JavaScript Chrome extension.
 
 ## Repository layout
 
-- `README.md` - fork overview and restart/update/recovery runbook
-- `windows/README.md`, `windows/TAILSCALE.md` - local/LAN and phone setup
-- `windows/pihole.ps1` - PowerShell launcher
-- `windows/compose.yaml`, `windows/compose.tailscale.yaml` - base and overlay
-- `windows/.env.example` - public template; `.env` stays private
-- `test/test_windows_launcher.ps1`, `test/test_windows_compose.py` - Windows checks
+- `README.md` - fork overview and "Start here" table
+- `linux/README.md` - install, exposure, host DNS, operations, validation
+- `linux/MIGRATION.md` - one-time move from the Windows deployment, rollback
+- `linux/pihole.toml.example` - placeholder preseed for unattended installs
+- `chrome-extension/` - Pi-hole v6 API companion; tests in `test/test_chrome_extension*`
 - `automated install/basic-install.sh` - the installer (also handles updates and repairs)
 - `automated install/uninstall.sh` - the uninstaller
 - `pihole` - the `pihole` CLI entry point
@@ -93,20 +95,19 @@ and Compose YAML.
 
 ## Testing instructions
 
-- Launcher: `powershell.exe -NoProfile -File .\test\test_windows_launcher.ps1`.
-  Also run under `pwsh` when available. Docker is mocked; no container/DNS changes.
-- Compose: `python3 test/test_windows_compose.py` (or your Windows Python 3).
-  Requires Compose v2, not a daemon. Tests isolate `.env` and environment
-  overrides; cover defaults, storage, overrides and additive Tailscale bindings.
+- Chrome extension: `node --test test/test_chrome_extension.mjs` (Node 22+).
+  Optional `node test/test_chrome_extension_browser.cjs` needs Playwright and an
+  installed Google Chrome. Both mock the Pi-hole API.
 - From the repository root: `bash test/run.sh --distro debian_12`
 - Run `bash test/run.sh --help` for the list of supported distros. The suite covers mocked function tests and a fresh-install test.
 - Run at least one distro locally before proposing changes; CI runs the full matrix.
 - Lint shell code with shellcheck; CI enforces it.
 - Add or update tests in `test/` for any behavioural change.
-- Use a Linux filesystem checkout for BATS (WSL or a disposable container) to
+- Use a Linux filesystem checkout for BATS (or a disposable container) to
   preserve executable bits/LF; never run tests against live DNS data.
-- For deployment validation, test DNS from a reachable client and inspect the
-  Query Log, including mobile data for phone access. Report tests actually run,
+- For deployment validation, follow the checklist in `linux/README.md`: test DNS
+  from a LAN client, inspect the Query Log, and check IPv6 from a dual-stack
+  client. Report tests actually run,
   failures and unavailable tools. Do not claim end-to-end success from mocked
   tests or configuration checks, or change live DNS just to finish a repo test.
 

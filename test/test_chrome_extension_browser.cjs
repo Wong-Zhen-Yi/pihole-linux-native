@@ -20,7 +20,7 @@ const os = require("node:os");
       res.end(JSON.stringify(payload));
       return;
     }
-    if (!/^\/(popup\.(html|css|js)|(?:api|view|launcher)\.mjs|icons\/(16|32|48|128)\.png)$/.test(pathname)) { res.writeHead(404).end(); return; }
+    if (!/^\/(popup\.(html|css|js)|(?:api|view)\.mjs|icons\/(16|32|48|128)\.png)$/.test(pathname)) { res.writeHead(404).end(); return; }
     const file = path.join(base, pathname);
     res.setHeader("Content-Type", /\.m?js$/.test(file) ? "text/javascript" : file.endsWith(".css") ? "text/css" : file.endsWith(".png") ? "image/png" : "text/html");
     res.end(fs.readFileSync(file));
@@ -37,19 +37,14 @@ const os = require("node:os");
       const local = {}, session = {};
       const store = data => ({ get: async key => ({ [key]: data[key] }), set: async value => Object.assign(data, value), remove: async key => { delete data[key]; } });
       window.__calls = [];
-      window.__mock = { failClient: false, writeDenied: false, expired: false, empty: false, helperMissing: false, nativeDenied: false };
-      window.__nativeCalls = [];
+      window.__mock = { failClient: false, writeDenied: false, expired: false, empty: false };
       window.__tabs = [];
       window.__storage = { local, session };
       window.chrome = {
         storage: { local: store(local), session: store(session) },
-        permissions: { request: async value => value.permissions ? !window.__mock.nativeDenied : true, contains: async () => true, remove: async () => true },
+        permissions: { request: async () => true, contains: async () => true, remove: async () => true },
         tabs: { query: async () => [{ url: "https://www.example.com/a?private=1" }], create: async value => { window.__tabs.push(value); } },
-        runtime: { id: "a".repeat(32), getURL: value => `chrome-extension://test/${value}`, sendNativeMessage: async (host, request) => {
-          window.__nativeCalls.push({ host, request });
-          if (window.__mock.helperMissing) throw new Error("not installed");
-          return { ok: true, phase: request.action === "start" ? "starting" : "running", mode: "Tailscale", message: request.action === "start" ? "Launch requested" : "Pi-hole container is running" };
-        } }
+        runtime: { id: "a".repeat(32), getURL: value => `chrome-extension://test/${value}` }
       };
       window.__poll = null;
       window.setInterval = (callback, delay) => { window.__poll = callback; window.__delay = delay; return 1; };
@@ -75,7 +70,7 @@ const os = require("node:os");
     const click = async id => { await page.locator(`#${id}`).click(); await idle(); };
     await page.goto(`http://127.0.0.1:${server.address().port}/popup.html`);
     await idle();
-    // Dashboard access is prominent and works without an API session or helper.
+    // Dashboard access is prominent and works without an API session.
     const dashboard = page.getByRole("button", { name: "Open dashboard" });
     assert.ok(await dashboard.isVisible());
     assert.ok(await dashboard.evaluate(button => button.getBoundingClientRect().bottom <= innerHeight));
@@ -91,23 +86,6 @@ const os = require("node:os");
     assert.equal(await page.evaluate(() => window.__tabs.length), openedTabs);
     assert.ok(await page.locator("#error").isVisible());
     await page.locator("#server").fill("http://localhost:8080");
-    assert.ok(await page.locator("#launch-pihole").isVisible());
-    assert.ok((await page.locator("#launch-setup").textContent()).includes("a".repeat(32)));
-    // Launch controls work before API login and handle setup/permission failures.
-    await page.evaluate(() => { window.__mock.nativeDenied = true; });
-    await click("launch-status");
-    await page.waitForFunction(() => !document.getElementById("launch-status").disabled);
-    assert.match(await page.locator("#launch-message").textContent(), /not allowed/);
-    assert.equal(await page.evaluate(() => window.__nativeCalls.length), 0);
-    await page.evaluate(() => { window.__mock.nativeDenied = false; window.__mock.helperMissing = true; });
-    await click("launch-status");
-    await page.waitForFunction(() => !document.getElementById("launch-status").disabled);
-    assert.match(await page.locator("#launch-message").textContent(), /helper unavailable/);
-    await page.evaluate(() => { window.__mock.helperMissing = false; });
-    await click("launch-pihole");
-    await page.waitForFunction(() => !document.getElementById("launch-pihole").disabled);
-    assert.match(await page.locator("#launch-message").textContent(), /container is running/);
-    assert.ok(await page.evaluate(() => window.__nativeCalls.some(call => call.request.action === "start")));
     assert.equal(await page.locator("#workspace").isVisible(), false);
     await page.locator("#password").fill("mock-password");
     await click("connect");

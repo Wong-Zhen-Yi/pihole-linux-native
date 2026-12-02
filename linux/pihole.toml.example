@@ -1,0 +1,32 @@
+# Preseed for an unattended Pi-hole install. Placeholder values only.
+#
+# Copy this to /etc/pihole/pihole.toml on the Linux host BEFORE running
+#   sudo bash basic-install.sh --unattended
+# then set a password with: sudo pihole setpassword
+#
+# FTL fills in every setting left out here and rewrites the file with them.
+# Keep your filled-in copy out of Git; it records your network details.
+# See linux/README.md for the full procedure.
+
+[dns]
+  # Public resolvers. Never the host itself, 127.0.0.1, ::1, or anything that
+  # resolves back through Pi-hole.
+  upstreams = ["9.9.9.9", "149.112.112.112"]
+
+  # The host's LAN interface, from `ip -br link`.
+  interface = "eth0"
+
+  # Answer only clients on directly connected subnets.
+  listeningMode = "LOCAL"
+
+  queryLogging = true
+
+[dhcp]
+  # DHCP stays on the router.
+  active = false
+
+[webserver]
+  # Default: all addresses, restricted to the LAN by the host firewall.
+  # To bind the dashboard to the LAN address instead, use for example:
+  #   port = "192.0.2.10:80o,192.0.2.10:443os,127.0.0.1:80o"
+  port = "80o,443os,[::]:80o,[::]:443os"
