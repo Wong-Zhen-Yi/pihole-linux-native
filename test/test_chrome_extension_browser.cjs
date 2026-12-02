@@ -154,7 +154,7 @@ const os = require("node:os");
     assert.equal(await page.locator("#expand").isVisible(), false);
     assert.ok(await dashboard.isVisible());
     await click("dashboard");
-    assert.deepEqual(await page.evaluate(() => window.__tabs.at(-1)), { url: "http://localhost:8080/admin/" });
+    assert.deepEqual(await page.evaluate(() => window.__tabs.at(-1)), { url: "http://pi.hole/admin/" });
     // A separate context has the browser's genuine fetch implementation. Mocks
     // cannot catch the Window receiver requirement that broke real logins.
     const nativeContext = await browser.newContext({ viewport: { width: 190, height: 600 } });
