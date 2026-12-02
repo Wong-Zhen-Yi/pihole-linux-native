@@ -46,6 +46,12 @@ headless browser with mocked API responses.
 These tests do not check the Linux host deployment. Validate that with the
 checklist in [the Linux guide](../linux/README.md#validation-checklist).
 
+## Pi-hole MCP server tests
+
+Run `npm --prefix pihole-mcp ci` followed by `npm --prefix pihole-mcp test` from
+the repository root with Node.js 22 or newer. The tests start the MCP server over
+stdio and call its tools against a mock Pi-hole v6 API on loopback.
+
 ## Optional: override BATS library versions
 
 `test/run.sh` accepts optional environment variable overrides when building test images:

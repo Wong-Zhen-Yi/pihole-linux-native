@@ -1,0 +1,19 @@
+{
+  "name": "pihole-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "license": "EUPL-1.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test ../test/test_pihole_mcp.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "2.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/client": "2.4.0"
+  }
+}

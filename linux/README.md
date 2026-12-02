@@ -379,6 +379,7 @@ device to apply it immediately.
 | Task | Procedure |
 | --- | --- |
 | Status | `pihole status`; `systemctl status pihole-FTL` |
+| Read blocking status and aggregate DNS statistics from an MCP client | [Pi-hole MCP server](../pihole-mcp/README.md) |
 | Logs | `journalctl -u pihole-FTL`; `/var/log/pihole/FTL.log` |
 | Restart | `sudo systemctl restart pihole-FTL` |
 | Version | `pihole -v` |
