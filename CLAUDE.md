@@ -21,6 +21,12 @@ installer, running as the `pihole-FTL` systemd service with its configuration in
   API directly (`api.mjs`). Only the server address is persisted (default
   `http://pi.hole`). The session ID is kept in `chrome.storage.session`. It has
   no native messaging, background worker or content scripts.
+- **`pihole-mcp/`** (`server.mjs`, Node 22+) is a read-only MCP server that an
+  MCP client starts over stdio. It calls the Pi-hole v6 HTTP API with
+  `PIHOLE_URL` and an optional `PIHOLE_APP_PASSWORD` from an env file kept
+  outside the checkout, logs in per call and deletes the session afterwards.
+  It exposes only `pihole_blocking_status` and `pihole_stats_summary`, with
+  fixed error messages.
 - **`agent-harness/`** is a Python CLI (`cli-anything-pihole`) that reads a
   copied gravity database snapshot through `pihole-FTL sqlite3`. It never
   writes the snapshot or talks to a running service. Domain lookup converts
@@ -29,13 +35,13 @@ installer, running as the `pihole-FTL` systemd service with its configuration in
 - The Windows launcher, Compose files, Electron desktop app, Chrome launch
   helper and `docker exec`-based MCP server are archived at the tag
   `windows-docker-final`. `linux/MIGRATION.md` uses that tag for the move and
-  rollback. An MCP server for the native host would need a new transport and
-  credential design; don't restore the old one as-is.
+  rollback. `pihole-mcp/` replaces the old MCP server; don't restore the
+  `docker exec` version.
 
 Shared conventions:
 
-- Errors shown in the extension are fixed, safe messages, never raw network or
-  server detail. Keep that pattern when adding error paths.
+- Errors shown in the extension and the MCP server are fixed, safe messages,
+  never raw network or server detail. Keep that pattern when adding error paths.
 - Docs use placeholder addresses (`192.0.2.10`, `192.0.2.0/24`,
   `fd00:db8:1::/64`) and never real ones.
 
@@ -47,6 +53,12 @@ Run from the repository root.
 # Chrome extension (Node 22+); browser test needs Playwright + installed Chrome
 node --test test/test_chrome_extension.mjs
 node test/test_chrome_extension_browser.cjs
+```
+
+```bash
+# MCP server (Node 22+), stdio tests against a mock Pi-hole API
+npm --prefix pihole-mcp ci
+npm --prefix pihole-mcp test
 ```
 
 To run a single Node test, add `--test-name-pattern "<name>"`.
@@ -70,6 +82,7 @@ CI (`.github/workflows/test.yml`) runs the executable-bit check on every
 
 `linux/README.md` (install, exposure, host DNS, operations, validation
 checklist), `linux/MIGRATION.md`, `chrome-extension/README.md`,
+`pihole-mcp/README.md`,
 `agent-harness/cli_anything/pihole/README.md` (with both copies of the
 harness `SKILL.md`) and `test/README.md`. When behavior, commands or test
 coverage change, update the matching doc and the "Start here" table in the root `README.md`.
