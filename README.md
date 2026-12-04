@@ -26,6 +26,7 @@ its [EUPL 1.2 license](LICENSE).
 | Move from the Windows deployment, and roll back | [Migration guide](linux/MIGRATION.md) |
 | Chrome statistics and domain tools | [Pi-hole Companion extension](chrome-extension/README.md) |
 | Pi-hole blocking status and statistics in an MCP client | [Pi-hole MCP server](pihole-mcp/README.md) |
+| Inspect a gravity database snapshot offline | [Pi-hole CLI-Anything harness](agent-harness/cli_anything/pihole/README.md) |
 | Continue development with an agent | [AGENTS.md](AGENTS.md) |
 | Regression tests | [Test guide](test/README.md) |
 
