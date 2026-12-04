@@ -19,6 +19,14 @@ from cli_anything.pihole.utils import pihole_backend as backend
         ("-foo.example", "-foo.example"),
         ("foo-.example", "foo-.example"),
         ("localhost", "localhost"),
+        # libidn2 does not apply IDNA2008 codepoint rules to underscores.
+        ("_ß.example", "xn--_-qfa.example"),
+        ("ß_x.example", "xn--_x-fia.example"),
+        ("ß.xn--bcher-kva.example", "xn--zca.xn--bcher-kva.example"),
+        ("ß._acme.example", "xn--zca._acme.example"),
+        ("א_ב.example", "xn--_-zhce.example"),
+        ("ß_\u0301.example", "xn--_-pfa35n.example"),
+        ("א_١.example", "xn--_-zhc05b.example"),
     ],
 )
 def test_normalize_domain(value, expected):
@@ -35,6 +43,15 @@ def test_normalize_domain(value, expected):
         "x%.example",
         "x" * 64,
         ("a" * 63 + ".") * 4 + "a",
+        # With a non-ASCII label present, FTL rejects these ASCII labels.
+        "ß.xn--zz.example",
+        "ß.-foo.example",
+        "ß.foo-.example",
+        "ß.ab--cd.example",
+        # libidn2 still applies IDNA2008 codepoint and context rules.
+        "☃.example",
+        "\u200d.example",
+        "א_.example",
     ])
 def test_reject_invalid_domains(value):
     with pytest.raises(ValueError, match="DNS hostname"):

@@ -17,8 +17,9 @@ cli-anything-pihole --help
 ## Inspect a snapshot
 
 Supply a trusted, complete SQLite snapshot made by a SQLite-aware backup
-process. Keep real snapshots out of Git and leave the file unchanged while reading it. A database that is still
-being written or has accompanying WAL, SHM or journal files is unsuitable.
+process. Keep real snapshots out of Git and leave the file unchanged while
+reading it. A database that is still being written or has accompanying WAL,
+SHM or journal files is unsuitable.
 
 ```bash
 cli-anything-pihole --json version

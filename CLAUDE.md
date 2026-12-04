@@ -21,6 +21,11 @@ installer, running as the `pihole-FTL` systemd service with its configuration in
   API directly (`api.mjs`). Only the server address is persisted (default
   `http://pi.hole`). The session ID is kept in `chrome.storage.session`. It has
   no native messaging, background worker or content scripts.
+- **`agent-harness/`** is a Python CLI (`cli-anything-pihole`) that reads a
+  copied gravity database snapshot through `pihole-FTL sqlite3`. It never
+  writes the snapshot or talks to a running service. Domain lookup converts
+  names to the spelling FTL stores (lowercase, nontransitional IDN) in
+  `core/gravity.py`; keep that in step with FTL's gravity parser.
 - The Windows launcher, Compose files, Electron desktop app, Chrome launch
   helper and `docker exec`-based MCP server are archived at the tag
   `windows-docker-final`. `linux/MIGRATION.md` uses that tag for the move and
@@ -46,6 +51,12 @@ node test/test_chrome_extension_browser.cjs
 
 To run a single Node test, add `--test-name-pattern "<name>"`.
 
+```bash
+# CLI-Anything harness (Python 3.10+, pihole-FTL v6 on PATH), venv active
+python -m pip install -e ./agent-harness pytest
+CLI_ANYTHING_FORCE_INSTALLED=1 python -m pytest agent-harness/cli_anything/pihole/tests -v
+```
+
 Linux/upstream source (Bash) uses the BATS suite inside distro containers:
 `bash test/run.sh --distro debian_12` (`--help` lists distros). It runs whole
 suites. Run it from a Linux filesystem checkout.
@@ -58,6 +69,7 @@ CI (`.github/workflows/test.yml`) runs the executable-bit check on every
 ## Docs to keep in sync
 
 `linux/README.md` (install, exposure, host DNS, operations, validation
-checklist), `linux/MIGRATION.md`, `chrome-extension/README.md` and
-`test/README.md`. When behavior, commands or test coverage change, update the
-matching doc and the "Start here" table in the root `README.md`.
+checklist), `linux/MIGRATION.md`, `chrome-extension/README.md`,
+`agent-harness/cli_anything/pihole/README.md` (with both copies of the
+harness `SKILL.md`) and `test/README.md`. When behavior, commands or test
+coverage change, update the matching doc and the "Start here" table in the root `README.md`.

@@ -30,8 +30,9 @@ cli-anything-pihole --database ./gravity.snapshot.db --json gravity lookup examp
   membership, with source IDs and stored enabled flags. No stored match
   produces an empty `matches` array. The name is converted to FTL's stored
   form first (lowercase, nontransitional punycode, so `faß.example` becomes
-  `xn--fa-hia.example`); use `--` before a name starting with a hyphen. A real DNS decision also depends on
-  runtime state such as groups, regex rules and blocking status.
+  `xn--fa-hia.example`); use `--` before a name starting with a hyphen. A
+  real DNS decision also depends on runtime state such as groups, regex
+  rules and blocking status.
 - `repl` or running without a subcommand opens an interactive prompt.
   Pass `--database PATH` at startup to share the path across commands. Type
   `help` to list commands and `exit` to quit.

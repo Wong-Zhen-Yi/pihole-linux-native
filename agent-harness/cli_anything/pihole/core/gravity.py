@@ -18,6 +18,32 @@ def _check_domain(domain: str) -> bool:
     return not (labels[-1].startswith("-") or labels[-1].endswith("-"))
 
 
+def _to_ascii_label(label: str) -> str:
+    """Encode one UTS 46 mapped label the way libidn2 does for FTL.
+
+    libidn2 applies the IDNA2008 label rules except that, without STD3 rules,
+    it allows underscores. idna.check_label() rejects them, so it checks the
+    label with each underscore replaced by a digit, which never composes with
+    a following mark. Bidi rules, which check_label() applies last, are
+    checked on the real label instead.
+    """
+    if not label.isascii():
+        try:
+            idna.check_label(label.replace("_", "0"))
+        except idna.IDNABidiError:
+            pass
+        idna.check_bidi(label)
+        return "xn--" + label.encode("punycode").decode("ascii")
+    if label.startswith("-") or label.endswith("-"):
+        raise UnicodeError("hyphen at label edge")
+    if label[2:4] == "--":
+        encoded = label[4:] if label.startswith("xn--") else ""
+        decoded = encoded.encode("ascii").decode("punycode") if encoded else ""
+        if decoded.isascii() or decoded.encode("punycode").decode("ascii") != encoded:
+            raise UnicodeError("invalid A-label")
+    return label
+
+
 def normalize_domain(domain: str) -> str:
     """Return the spelling Pi-hole FTL stores for an exact domain rule.
 
@@ -29,10 +55,7 @@ def normalize_domain(domain: str) -> str:
     if not domain.isascii():
         try:
             mapped = idna.uts46_remap(domain, std3_rules=False, transitional=False)
-            domain = ".".join(
-                label if label.isascii() else idna.alabel(label).decode("ascii")
-                for label in mapped.split(".")
-            )
+            domain = ".".join(_to_ascii_label(label) for label in mapped.split("."))
         except (idna.IDNAError, UnicodeError) as exc:
             raise ValueError("Enter a valid DNS hostname.") from exc
     domain = domain.lower()

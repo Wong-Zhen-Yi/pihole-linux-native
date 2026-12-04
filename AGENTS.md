@@ -67,8 +67,8 @@ machine you are developing on unless it is that host.
 
 The upstream portion contains Pi-hole's installer, the `pihole` command line
 interface, and the gravity subsystem that builds the domain blocking database.
-That portion is almost entirely Bash; fork additions are Markdown runbooks and
-a JavaScript Chrome extension.
+That portion is almost entirely Bash; fork additions are Markdown runbooks,
+a JavaScript Chrome extension and a Python CLI-Anything harness.
 
 ## Repository layout
 
@@ -77,6 +77,9 @@ a JavaScript Chrome extension.
 - `linux/MIGRATION.md` - one-time move from the Windows deployment, rollback
 - `linux/pihole.toml.example` - placeholder preseed for unattended installs
 - `chrome-extension/` - Pi-hole v6 API companion; tests in `test/test_chrome_extension*`
+- `agent-harness/` - read-only CLI for gravity database snapshots; tests in
+  `agent-harness/cli_anything/pihole/tests`
+- `skills/cli-anything-pihole/` - agent skill describing that CLI
 - `automated install/basic-install.sh` - the installer (also handles updates and repairs)
 - `automated install/uninstall.sh` - the uninstaller
 - `pihole` - the `pihole` CLI entry point

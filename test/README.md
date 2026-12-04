@@ -52,6 +52,15 @@ Run `npm --prefix pihole-mcp ci` followed by `npm --prefix pihole-mcp test` from
 the repository root with Node.js 22 or newer. The tests start the MCP server over
 stdio and call its tools against a mock Pi-hole v6 API on loopback.
 
+## Pi-hole CLI-Anything harness tests
+
+From the repository root, with the harness virtual environment active and
+Pi-hole FTL v6 on PATH, run
+`CLI_ANYTHING_FORCE_INSTALLED=1 python -m pytest agent-harness/cli_anything/pihole/tests -v`.
+The tests build disposable gravity snapshots with `pihole-FTL sqlite3` and
+`pihole-FTL gravity parseList`, and never start a DNS service. See the
+[harness guide](../agent-harness/cli_anything/pihole/README.md).
+
 ## Optional: override BATS library versions
 
 `test/run.sh` accepts optional environment variable overrides when building test images:
