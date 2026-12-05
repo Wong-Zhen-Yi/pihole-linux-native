@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const installer = fileURLToPath(new URL("../desktop/install-launcher.mjs", import.meta.url));
-const launcher = fileURLToPath(new URL("../desktop/pihole-gui.mjs", import.meta.url));
+const launcher = fileURLToPath(new URL("../desktop/pihole.mjs", import.meta.url));
 const options = { skip: process.platform === "win32" };
 
 async function sandbox(t) {
@@ -25,24 +25,24 @@ async function sandbox(t) {
   return { bin, otherBin, run, install: (...args) => run(process.execPath, [installer, ...args]) };
 }
 
-test("desktop setup makes pihole-gui available outside the checkout and is idempotent", options, async t => {
+test("desktop setup makes pihole available outside the checkout and is idempotent", options, async t => {
   const { install, bin, run } = await sandbox(t);
   const first = install("--on-install");
   assert.equal(first.status, 0, first.stderr);
-  assert.equal(await readlink(join(bin, "pihole-gui")), launcher);
+  assert.equal(await readlink(join(bin, "pihole")), launcher);
   const second = install("--on-install");
   assert.equal(second.status, 0, second.stderr);
-  const help = run("pihole-gui", ["--help"]);
+  const help = run("pihole", ["--help"]);
   assert.equal(help.status, 0, help.stderr);
-  assert.match(help.stdout, /pihole-gui.*--demo/);
-  const invalid = run("pihole-gui", ["--unknown"]);
+  assert.match(help.stdout, /pihole.*--demo/);
+  const invalid = run("pihole", ["--unknown"]);
   assert.equal(invalid.status, 2, invalid.stderr);
 });
 
 test("desktop setup preserves an existing file in the install directory", options, async t => {
   const { install, bin } = await sandbox(t);
   await mkdir(bin, { recursive: true });
-  const custom = join(bin, "pihole-gui");
+  const custom = join(bin, "pihole");
   await writeFile(custom, "existing command\n", { mode: 0o755 });
   const result = install("--on-install");
   assert.equal(result.status, 0, result.stderr);
@@ -51,13 +51,14 @@ test("desktop setup preserves an existing file in the install directory", option
   assert.equal(install().status, 1);
 });
 
-test("desktop setup does not shadow a pihole-gui executable elsewhere on PATH", options, async t => {
+test("desktop setup shadows the Pi-hole CLI for the user and says where it is", options, async t => {
   const { install, bin, otherBin } = await sandbox(t);
-  await writeFile(join(otherBin, "pihole-gui"), "other command\n", { mode: 0o755 });
+  await writeFile(join(otherBin, "pihole"), "other command\n", { mode: 0o755 });
   const result = install("--on-install");
   assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stderr, /already on PATH/);
-  await assert.rejects(readlink(join(bin, "pihole-gui")), { code: "ENOENT" });
+  assert.match(result.stderr, /Pi-hole CLI is still .*works with sudo/);
+  assert.equal(await readlink(join(bin, "pihole")), launcher);
+  assert.equal(await readFile(join(otherBin, "pihole"), "utf8"), "other command\n");
 });
 
 test("automatic registration skips CI and respects the explicit opt-out", options, async t => {
@@ -65,6 +66,6 @@ test("automatic registration skips CI and respects the explicit opt-out", option
   for (const env of [{ CI: "true" }, { PIHOLE_OVERVIEW_SKIP_LAUNCHER: "1" }]) {
     const result = run(process.execPath, [installer, "--on-install"], env);
     assert.equal(result.status, 0, result.stderr);
-    await assert.rejects(readlink(join(bin, "pihole-gui")), { code: "ENOENT" });
+    await assert.rejects(readlink(join(bin, "pihole")), { code: "ENOENT" });
   }
 });
