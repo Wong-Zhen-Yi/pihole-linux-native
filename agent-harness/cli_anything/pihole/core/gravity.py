@@ -36,11 +36,16 @@ def _to_ascii_label(label: str) -> str:
         return "xn--" + label.encode("punycode").decode("ascii")
     if label.startswith("-") or label.endswith("-"):
         raise UnicodeError("hyphen at label edge")
-    if label[2:4] == "--":
-        encoded = label[4:] if label.startswith("xn--") else ""
-        decoded = encoded.encode("ascii").decode("punycode") if encoded else ""
-        if decoded.isascii() or decoded.encode("punycode").decode("ascii") != encoded:
-            raise UnicodeError("invalid A-label")
+    if label[2:4] != "--":
+        return label
+
+    # Hyphens in positions 3 and 4 are reserved for A-labels.
+    if not label.startswith("xn--"):
+        raise UnicodeError("invalid A-label")
+    punycode = label[4:]
+    decoded = punycode.encode("ascii").decode("punycode")
+    if decoded.isascii() or decoded.encode("punycode").decode("ascii") != punycode:
+        raise UnicodeError("invalid A-label")
     return label
 
 
