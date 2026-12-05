@@ -1,0 +1,23 @@
+{
+  "name": "pihole-overview",
+  "productName": "Pi-hole Overview",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "scripts": {
+    "start": "node launch.mjs",
+    "demo": "node launch.mjs --demo",
+    "test": "node --test ../test/test_desktop_overview.mjs",
+    "test:ui": "node ../test/test_desktop_overview_ui.cjs",
+    "render": "node ../test/test_desktop_overview_ui.cjs --render",
+    "verify": "node --check launch.mjs && node --check main.mjs && node --check preload.cjs && node --check ui/renderer.mjs && npm test"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "electron": "45.6.1",
+    "playwright-core": "1.65.2"
+  }
+}

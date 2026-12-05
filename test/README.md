@@ -52,6 +52,13 @@ Run `npm --prefix pihole-mcp ci` followed by `npm --prefix pihole-mcp test` from
 the repository root with Node.js 22 or newer. The tests start the MCP server over
 stdio and call its tools against a mock Pi-hole v6 API on loopback.
 
+## Pi-hole Overview tests
+
+Run `npm --prefix desktop ci` and `npm --prefix desktop run verify`. The optional
+`npm --prefix desktop run render` runs the Electron window against synthetic
+data and a loopback API and writes demo screenshots. Use `xvfb-run -a` before
+the render command on Linux without a display. See the [desktop guide](../desktop/README.md).
+
 ## Pi-hole CLI-Anything harness tests
 
 From the repository root, with the harness virtual environment active and

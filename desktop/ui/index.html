@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+            http-equiv="Content-Security-Policy"
+            content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'"
+        />
+        <title>Pi-hole Overview</title>
+        <link rel="stylesheet" href="styles.css" />
+    </head>
+    <body>
+        <div class="shell">
+            <aside class="rail">
+                <div class="brand">
+                    <span class="brand-mark" aria-hidden="true">π</span
+                    ><span
+                        >Pi-hole<span class="brand-detail"
+                            >Desktop Overview</span
+                        ></span
+                    >
+                </div>
+                <nav aria-label="Desktop views">
+                    <button
+                        class="nav-item"
+                        type="button"
+                        data-view="overview"
+                        aria-current="page"
+                    >
+                        <span aria-hidden="true">▤</span> Overview
+                    </button>
+                    <button
+                        class="nav-item"
+                        type="button"
+                        data-view="connection"
+                    >
+                        <span aria-hidden="true">⌘</span> Connection
+                    </button>
+                </nav>
+                <div class="rail-end">
+                    <div class="host-chip">
+                        <span class="host-light" aria-hidden="true"></span>
+                        <div>
+                            <strong id="source-name">Pi-hole</strong
+                            ><small id="source-detail">Loading workspace</small>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <main>
+                <section id="overview" aria-labelledby="overview-title">
+                    <div class="page-header">
+                        <div>
+                            <h1 id="overview-title" tabindex="-1">
+                                DNS overview
+                            </h1>
+                            <p id="overview-source">
+                                Query activity and filtering for your Pi-hole.
+                            </p>
+                        </div>
+                        <div class="utilities">
+                            <button
+                                class="button icon-button"
+                                id="refresh"
+                                type="button"
+                                aria-label="Refresh data"
+                                title="Refresh data (F5)"
+                                hidden
+                            >
+                                ⟳
+                            </button>
+                            <button
+                                class="button button-primary"
+                                type="button"
+                                data-original
+                            >
+                                Original dashboard
+                                <span aria-hidden="true">↗</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p
+                        class="message"
+                        id="overview-message"
+                        role="status"
+                        hidden
+                    ></p>
+
+                    <div class="empty panel" id="empty-overview" hidden>
+                        <h2>Connect to Pi-hole</h2>
+                        <p>
+                            Enter your dashboard address to see filtering status
+                            and query activity.
+                        </p>
+                        <button
+                            class="button button-primary"
+                            id="setup-connection"
+                            type="button"
+                        >
+                            Open connection settings
+                        </button>
+                    </div>
+
+                    <div id="workspace" hidden>
+                        <dl
+                            class="metrics panel"
+                            aria-label="Pi-hole statistics"
+                        >
+                            <div>
+                                <dt>Total queries</dt>
+                                <dd id="total">—</dd>
+                            </div>
+                            <div class="metric-blocked">
+                                <dt>Blocked queries</dt>
+                                <dd id="blocked">—</dd>
+                            </div>
+                            <div>
+                                <dt>Blocked share</dt>
+                                <dd id="percent">—</dd>
+                            </div>
+                            <div>
+                                <dt>Active clients <small>24h</small></dt>
+                                <dd id="active-clients">—</dd>
+                            </div>
+                        </dl>
+
+                        <section
+                            class="panel activity"
+                            aria-labelledby="activity-title"
+                        >
+                            <div class="panel-header">
+                                <div>
+                                    <h2 id="activity-title">Query activity</h2>
+                                    <p id="chart-caption">Queries over time</p>
+                                </div>
+                                <div
+                                    class="segments"
+                                    role="group"
+                                    aria-label="Activity range"
+                                >
+                                    <button
+                                        type="button"
+                                        data-hours="6"
+                                        aria-pressed="false"
+                                    >
+                                        6h
+                                    </button>
+                                    <button
+                                        type="button"
+                                        data-hours="24"
+                                        aria-pressed="true"
+                                    >
+                                        24h
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="chart" id="chart">
+                                <div
+                                    class="chart-y"
+                                    id="chart-y"
+                                    aria-hidden="true"
+                                ></div>
+                                <div
+                                    class="plot"
+                                    id="plot"
+                                    role="img"
+                                    aria-label="Query history"
+                                ></div>
+                                <div
+                                    class="chart-x"
+                                    id="chart-x"
+                                    aria-hidden="true"
+                                ></div>
+                            </div>
+                            <p class="chart-empty" id="chart-empty" hidden></p>
+                            <div
+                                class="chart-legend"
+                                id="chart-legend"
+                                aria-hidden="true"
+                            >
+                                <span class="legend-blocked">Blocked</span
+                                ><span class="legend-other">Other queries</span>
+                            </div>
+                        </section>
+
+                        <div class="details-grid">
+                            <section
+                                class="panel breakdown"
+                                aria-labelledby="breakdown-title"
+                            >
+                                <div class="detail-header">
+                                    <h2 id="breakdown-title">
+                                        Query breakdown
+                                    </h2>
+                                </div>
+                                <dl class="breakdown-metrics">
+                                    <div>
+                                        <dt>Cache replies</dt>
+                                        <dd id="cached">—</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Forwarded</dt>
+                                        <dd id="forwarded">—</dd>
+                                    </div>
+                                    <div>
+                                        <dt>Unique domains</dt>
+                                        <dd id="unique-domains">—</dd>
+                                    </div>
+                                </dl>
+                            </section>
+                            <section
+                                class="panel filtering"
+                                aria-labelledby="filtering-title"
+                            >
+                                <div class="detail-header">
+                                    <h2 id="filtering-title">DNS filtering</h2>
+                                    <span class="pill" id="blocking-state"
+                                        >Unavailable</span
+                                    >
+                                </div>
+                                <div class="blocklist">
+                                    <strong id="blocklist">—</strong
+                                    ><span>Domains in gravity</span>
+                                </div>
+                                <p class="timer" id="blocking-timer" hidden></p>
+                            </section>
+                        </div>
+                        <p class="updated" id="updated"></p>
+                    </div>
+                </section>
+
+                <section
+                    id="connection"
+                    aria-labelledby="connection-title"
+                    hidden
+                >
+                    <div class="page-header">
+                        <div>
+                            <h1 id="connection-title" tabindex="-1">
+                                Connection
+                            </h1>
+                            <p>Choose the Pi-hole v6 server to view.</p>
+                        </div>
+                    </div>
+                    <form class="panel connection-form" id="connection-form">
+                        <h2>Pi-hole server</h2>
+                        <label for="server">Dashboard address</label>
+                        <input
+                            id="server"
+                            type="url"
+                            inputmode="url"
+                            maxlength="2048"
+                            required
+                            spellcheck="false"
+                            aria-describedby="server-help"
+                        />
+                        <p class="field-help" id="server-help">
+                            Use the Pi-hole host’s HTTP or HTTPS address,
+                            including the port if needed.
+                        </p>
+                        <label for="password">Application password</label>
+                        <input
+                            id="password"
+                            type="password"
+                            maxlength="1024"
+                            autocomplete="current-password"
+                            aria-describedby="password-help"
+                        />
+                        <p class="field-help" id="password-help">
+                            Leave blank only for passwordless API access. Use
+                            HTTP only on a trusted LAN.
+                        </p>
+                        <p
+                            class="message"
+                            id="connection-message"
+                            role="status"
+                            hidden
+                        ></p>
+                        <div class="form-actions">
+                            <button
+                                class="button button-primary"
+                                id="connect"
+                                type="submit"
+                            >
+                                Connect
+                            </button>
+                            <button class="button" type="button" data-original>
+                                Open original dashboard
+                                <span aria-hidden="true">↗</span>
+                            </button>
+                        </div>
+                    </form>
+                    <div class="panel connection-options">
+                        <div>
+                            <h2>Demo data</h2>
+                            <p>Explore the desktop UI with a sample network.</p>
+                        </div>
+                        <button class="button" id="show-demo" type="button">
+                            Show demo
+                        </button>
+                    </div>
+                    <div
+                        class="panel connection-options"
+                        id="disconnect-panel"
+                        hidden
+                    >
+                        <div>
+                            <h2>API session</h2>
+                            <p>End the desktop session on this device.</p>
+                        </div>
+                        <button class="button" id="disconnect" type="button">
+                            Disconnect
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <script type="module" src="renderer.mjs"></script>
+    </body>
+</html>

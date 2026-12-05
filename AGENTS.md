@@ -68,8 +68,8 @@ machine you are developing on unless it is that host.
 The upstream portion contains Pi-hole's installer, the `pihole` command line
 interface, and the gravity subsystem that builds the domain blocking database.
 That portion is almost entirely Bash; fork additions are Markdown runbooks,
-a JavaScript Chrome extension, a Node.js MCP server and a Python CLI-Anything
-harness.
+a JavaScript Chrome extension, a read-only Electron overview, a Node.js MCP
+server and a Python CLI-Anything harness.
 
 ## Repository layout
 
@@ -78,6 +78,8 @@ harness.
 - `linux/MIGRATION.md` - one-time move from the Windows deployment, rollback
 - `linux/pihole.toml.example` - placeholder preseed for unattended installs
 - `chrome-extension/` - Pi-hole v6 API companion; tests in `test/test_chrome_extension*`
+- `desktop/` - read-only Electron overview. See `desktop/README.md` for
+  launch, demo and tests.
 - `pihole-mcp/` - local read-only stdio MCP server for blocking status and
   aggregate statistics; tests in `test/test_pihole_mcp.mjs`
 - `agent-harness/` - read-only CLI for gravity database snapshots; tests in

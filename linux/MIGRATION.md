@@ -5,9 +5,9 @@ native Linux host. The Windows deployment's live data is in the Docker volume
 `pihole-windows_pihole-data`. You move it with a Teleporter backup, not by
 copying the volume.
 
-The Windows launcher, Compose files, desktop app and Chrome launch helper are
-no longer on this branch. To use them during the move, check out the tag that
-holds the last Windows version on the Windows PC:
+The Windows launcher, Compose files, Windows Docker control panel and Chrome
+launch helper are archived together. To use them during the move, check out
+the tag that holds the last Windows version on the Windows PC:
 
 ```powershell
 git fetch origin --tags
@@ -71,7 +71,7 @@ deployment. Use the same mode as before: if it ran with `-Tailscale`, keep
 9. **Clean up Windows-only extras**, if you used them:
    - Chrome launch helper:
      `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\windows\chrome-helper\uninstall.ps1`
-   - Pi-hole Desktop app: turn off **Launch at Windows sign-in** and **Start
+   - Archived Pi-hole Desktop app: turn off **Launch at Windows sign-in** and **Start
      Pi-hole when this app opens** in its Settings, then delete the app.
    - Windows Firewall rules you created for this setup. Remove only those,
      by their names.

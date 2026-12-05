@@ -32,7 +32,10 @@ installer, running as the `pihole-FTL` systemd service with its configuration in
   writes the snapshot or talks to a running service. Domain lookup converts
   names to the spelling FTL stores (lowercase, nontransitional IDN) in
   `core/gravity.py`; keep that in step with FTL's gravity parser.
-- The Windows launcher, Compose files, Electron desktop app, Chrome launch
+- **`desktop/`** is an Electron overview for the native Linux deployment. It
+  reads aggregate data with the existing Pi-hole v6 API client. The original
+  dashboard opens in the browser. Use the demo or loopback fixtures for UI work.
+- The Windows launcher, Compose files, Windows Docker control panel, Chrome launch
   helper and `docker exec`-based MCP server are archived at the tag
   `windows-docker-final`. `linux/MIGRATION.md` uses that tag for the move and
   rollback. `pihole-mcp/` replaces the old MCP server; don't restore the
@@ -63,6 +66,9 @@ npm --prefix pihole-mcp test
 
 To run a single Node test, add `--test-name-pattern "<name>"`.
 
+Run `npm --prefix desktop ci` and `npm --prefix desktop run verify` for desktop
+checks. The [desktop guide](desktop/README.md) covers the demo and Electron UI tests.
+
 ```bash
 # CLI-Anything harness (Python 3.10+, pihole-FTL v6 on PATH), venv active
 python -m pip install -e ./agent-harness pytest
@@ -82,7 +88,7 @@ CI (`.github/workflows/test.yml`) runs the executable-bit check on every
 
 `linux/README.md` (install, exposure, host DNS, operations, validation
 checklist), `linux/MIGRATION.md`, `chrome-extension/README.md`,
-`pihole-mcp/README.md`,
+`pihole-mcp/README.md`, `desktop/README.md`,
 `agent-harness/cli_anything/pihole/README.md` (with both copies of the
 harness `SKILL.md`) and `test/README.md`. When behavior, commands or test
 coverage change, update the matching doc and the "Start here" table in the root `README.md`.

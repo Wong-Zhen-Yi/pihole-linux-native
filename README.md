@@ -3,8 +3,8 @@
 Run **Pi-hole natively on a Linux host** as DNS filtering for one trusted LAN.
 This personal fork of [Pi-hole Core](https://github.com/pi-hole/pi-hole) holds a
 runbook for that setup (not yet validated on hardware), the one-time move from the fork's earlier
-Windows Docker Desktop deployment, a Chrome companion extension and a local
-read-only MCP server.
+Windows Docker Desktop deployment, a Chrome companion extension, a read-only
+Electron overview and a local read-only MCP server.
 
 Pi-hole itself is installed with the upstream installer, which always installs
 upstream code. Nothing in this checkout is deployed. Upstream Pi-hole is
@@ -25,6 +25,7 @@ its [EUPL 1.2 license](LICENSE).
 | Something stopped working | [Linux guide: troubleshooting](linux/README.md#troubleshooting) |
 | Move from the Windows deployment, and roll back | [Migration guide](linux/MIGRATION.md) |
 | Chrome statistics and domain tools | [Pi-hole Companion extension](chrome-extension/README.md) |
+| Desktop query activity and filtering status | [Pi-hole Overview for Electron](desktop/README.md) |
 | Pi-hole blocking status and statistics in an MCP client | [Pi-hole MCP server](pihole-mcp/README.md) |
 | Inspect a gravity database snapshot offline | [Pi-hole CLI-Anything harness](agent-harness/cli_anything/pihole/README.md) |
 | Continue development with an agent | [AGENTS.md](AGENTS.md) |
