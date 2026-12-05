@@ -17,6 +17,15 @@ npm --prefix desktop start
 ```
 
 The commands work in a Linux terminal, Windows PowerShell or macOS Terminal.
+On Linux and macOS, `npm ci` also registers a `pihole-gui` command in
+`~/.local/bin` that links to this checkout, so `pihole-gui` (or
+`pihole-gui --demo`) opens the app from any directory. It never replaces an
+existing file or a `pihole-gui` already on `PATH`, and it is skipped in CI or
+when `PIHOLE_OVERVIEW_SKIP_LAUNCHER=1` is set. Run
+`npm --prefix desktop run install-launcher` to retry, or delete
+`~/.local/bin/pihole-gui` to remove it. If you move the checkout, delete the
+link and rerun `npm ci`.
+
 This version runs from source, with Linux verified. Install the Pi-hole server
 separately using the [Linux host guide](../linux/README.md).
 
@@ -40,8 +49,10 @@ or close the window.
 | --- | --- |
 | `npm --prefix desktop ci` | Install locked dependencies after cloning or updating |
 | `npm --prefix desktop start` | Open the desktop overview |
+| `pihole-gui [--demo]` | Open the overview from any directory once `npm ci` registered it |
+| `npm --prefix desktop run install-launcher` | Register `pihole-gui` in `~/.local/bin` again |
 | `npm --prefix desktop run demo` | Open synthetic data in a temporary Electron profile |
-| `npm --prefix desktop run verify` | Check JavaScript syntax and run loopback API tests |
+| `npm --prefix desktop run verify` | Check JavaScript syntax, run loopback API tests and launcher setup tests |
 | `npm --prefix desktop run test:ui` | Test the real Electron window with a mock server |
 | `npm --prefix desktop run render` | Run the UI tests and write demo screenshots to `desktop/artifacts/` |
 

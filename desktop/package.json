@@ -8,10 +8,12 @@
   "scripts": {
     "start": "node launch.mjs",
     "demo": "node launch.mjs --demo",
-    "test": "node --test ../test/test_desktop_overview.mjs",
+    "test": "node --test ../test/test_desktop_overview.mjs ../test/test_desktop_launcher.mjs",
     "test:ui": "node ../test/test_desktop_overview_ui.cjs",
     "render": "node ../test/test_desktop_overview_ui.cjs --render",
-    "verify": "node --check launch.mjs && node --check main.mjs && node --check preload.cjs && node --check ui/renderer.mjs && npm test"
+    "verify": "node --check launch.mjs && node --check main.mjs && node --check preload.cjs && node --check pihole-gui.mjs && node --check install-launcher.mjs && node --check ui/renderer.mjs && npm test",
+    "postinstall": "node install-launcher.mjs --on-install",
+    "install-launcher": "node install-launcher.mjs"
   },
   "engines": {
     "node": ">=22.12.0"

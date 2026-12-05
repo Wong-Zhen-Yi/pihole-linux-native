@@ -54,7 +54,8 @@ stdio and call its tools against a mock Pi-hole v6 API on loopback.
 
 ## Pi-hole Overview tests
 
-Run `npm --prefix desktop ci` and `npm --prefix desktop run verify`. The optional
+Run `npm --prefix desktop ci` and `npm --prefix desktop run verify`, which
+also tests `pihole-gui` registration in a temporary home directory. The optional
 `npm --prefix desktop run render` runs the Electron window against synthetic
 data and a loopback API and writes demo screenshots. Use `xvfb-run -a` before
 the render command on Linux without a display. See the [desktop guide](../desktop/README.md).
